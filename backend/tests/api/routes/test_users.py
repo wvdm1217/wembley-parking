@@ -320,7 +320,15 @@ def test_register_user(client: TestClient, db: Session) -> None:
     username = random_email()
     password = random_lower_string()
     full_name = random_lower_string()
-    data = {"email": username, "password": password, "full_name": full_name}
+    phone_number = "555-555-5555"
+    building_code = settings.BUILDING_CODE
+    data = {
+        "email": username,
+        "password": password,
+        "full_name": full_name,
+        "phone_number": phone_number,
+        "building_code": building_code,
+    }
     r = client.post(
         f"{settings.API_V1_STR}/users/signup",
         json=data,
@@ -329,6 +337,7 @@ def test_register_user(client: TestClient, db: Session) -> None:
     created_user = r.json()
     assert created_user["email"] == username
     assert created_user["full_name"] == full_name
+    assert created_user["phone_number"] == phone_number
 
     user_query = select(User).where(User.email == username)
     user_db = db.exec(user_query).first()
@@ -342,10 +351,14 @@ def test_register_user(client: TestClient, db: Session) -> None:
 def test_register_user_already_exists_error(client: TestClient) -> None:
     password = random_lower_string()
     full_name = random_lower_string()
+    phone_number = "555-555-5555"
+    building_code = settings.BUILDING_CODE
     data = {
         "email": settings.FIRST_SUPERUSER,
         "password": password,
         "full_name": full_name,
+        "phone_number": phone_number,
+        "building_code": building_code,
     }
     r = client.post(
         f"{settings.API_V1_STR}/users/signup",
